@@ -1,0 +1,54 @@
+# Build Log — CrewKit
+
+One entry per build day: what was done, which Kiro surface did it, and the
+evidence. This log is part of the Kiro-usage write-up for the submission.
+
+## 2026-11-20 — Day 1: scaffold
+
+**Done**
+
+- Repo scaffold created: MIT `LICENSE`, `README.md`, `.gitignore` (with an
+  explicit guard comment: `/.kiro` must stay committed — the Kiroween
+  disqualification trap), git identity `qiqii90 <segalacara1@gmail.com>`.
+- `/.kiro` skeleton at repo root:
+  - `steering/crew-working-rules.md` — the crew's working rules: three roles
+    (planner / builder / checker), the handover contract, safety limits,
+    house style.
+  - `specs/crewkit-skeleton/spec.md` — concept spec v0 for the skeleton
+    itself: problem, users, the planner/builder/checker contract table,
+    inputs/outputs, proof obligations, success measures.
+  - `hooks/spec-drift-check.md` — definition stub for the spec-drift hook
+    (trigger, inputs/outputs, failure behaviour), plus its two sibling hooks
+    (test-on-save, changelog-on-change) named for the 23 Nov hooks pack.
+- Proof-app skeletons: `apps/reposentry/` and `apps/quizcrew/`, each with a
+  one-page spec draft (`SPEC.md`) and a README stub.
+
+**Kiro surface used: Kiro CLI (kiro-cli 3.5.0)**
+
+- `kiro-cli whoami` verified the signed-in account (Google /
+  segalacara1@gmail.com).
+- A non-interactive `kiro-cli chat` session in this repo read all five spec
+  documents and cross-validated them against the steering contract. It found
+  real gaps — day-1 proof that the checker mindset works:
+  1. Neither app spec defines **per-task acceptance checks**, which the
+     steering contract and the skeleton spec both require.
+  2. RepoSentry's builder duties name no **evidence format** for draft
+     triage actions (contract requires work product + evidence).
+  3. QuizCrew's checker verifies against the source PDF only; the contract
+     requires verifying against **the spec and the acceptance check** too.
+  4. The skeleton spec's inputs don't cover **local document feeds** (PDF),
+     which QuizCrew needs — a skeleton capability to add, not an app hack.
+  5. `BUILD-LOG.md` was referenced by the steering doc but didn't exist —
+    closed by this file.
+
+**Next (per the day-by-day plan)**
+
+- **21 Nov — Specs day:** fix findings 1–4 above; split the skeleton spec
+  into requirements / design / tasks in Kiro spec mode; steering docs v1
+  (crew architecture, safety, house style as separate docs).
+- 22 Nov — Skeleton core build via Kiro spec mode (agent loop, 3 role
+  agents, config, dashboard shell).
+- 23 Nov — Hooks pack (test-on-save, spec-drift executable, changelog) +
+  MCP wiring (GitHub MCP, Context7/docs); first full spec→crew run.
+- 24 Nov — RepoSentry built from the skeleton by spec only.
+- 25 Nov — QuizCrew built from the skeleton by spec only.
