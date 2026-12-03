@@ -104,7 +104,7 @@ def main():
               ["The checker re-derives each result independently —",
                "and is the only role that can mark a task done.",
                "",
-               "github.com/qiqii90/crewkit  (link placeholder)"],
+               "github.com/qiqii90/crewkit"],
               FRAMES / "f999.png")
     playlist.append((FRAMES / "f999.png", 7))
 

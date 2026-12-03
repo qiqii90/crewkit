@@ -1,7 +1,7 @@
 # Devpost submission pack — CrewKit (Kiroween 2026)
 
-Paste-ready. Replace the two `<...>` placeholders after the repo is
-public and the video is uploaded to Devpost/YouTube.
+Paste-ready. The repo is public (URL below); the demo video lives on
+the Devpost project page.
 
 ---
 
@@ -15,8 +15,8 @@ where nothing ships unverified.
 
 **Repo:** https://github.com/qiqii90/crewkit
 
-**Demo video:** <DEMO VIDEO URL> (also in the repo at
-`demo/crewkit-demo.mp4`, 66 seconds, real CLI output — no mock-ups)
+**Demo video:** see the Devpost project page (also in the repo at
+`demo/crewkit-demo.mp4`, real CLI output — no mock-ups)
 
 ---
 
