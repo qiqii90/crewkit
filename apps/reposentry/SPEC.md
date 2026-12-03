@@ -54,3 +54,15 @@ dedicated triage help.
 
 - No code review of PR diffs (triage only), no auto-closing, no other
   forges (GitHub only).
+
+## Sprint amendment (2026-12-03, written before the build per steering)
+
+The Kiroween sprint build runs this crew in **local mode**: the input is
+a local git repository instead of the GitHub MCP feed, and the output is
+a triage report (inventory, change hotspots, debt markers, activity,
+review-first notes) instead of draft labels/comments. The crew contract
+is unchanged — planner / builder / checker, one acceptance check per
+task, nothing ships without a checker pass — and every number in the
+report is verified by the checker re-deriving it through a different
+git command. Wiring the same crew to the GitHub MCP feed is the next
+step and changes only the input adapter, not the skeleton.
