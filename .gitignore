@@ -24,3 +24,4 @@ build/
 # CrewKit run output (regenerated every run; sample kept in apps/*/sample-output/)
 apps/*/runs/
 __pycache__/
+demo/frames/
