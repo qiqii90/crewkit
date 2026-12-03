@@ -41,6 +41,37 @@ evidence. This log is part of the Kiro-usage write-up for the submission.
   5. `BUILD-LOG.md` was referenced by the steering doc but didn't exist —
     closed by this file.
 
+## 2026-12-03 — Sprint: runnable core + RepoSentry (local mode)
+
+The day-by-day plan below slipped; on 3 Dec the remaining scope was cut
+to what could genuinely run before the 5 Dec 05:00 WIB deadline, in this
+order: core first, one proof app end-to-end, QuizCrew honestly deferred.
+
+**Done**
+
+- `crewkit/` core (Python stdlib only): spec parser (refuses specs
+  missing problem/inputs/outputs/rules), file-backed task board,
+  planner / builder / checker per the steering contract — the checker
+  passes a task only after re-deriving its result independently, and a
+  failed check stops the run. CLI: `python3 -m crewkit plan|run`.
+  Day-1 finding 1 is now enforced in code: the planner rejects any task
+  without an acceptance check.
+- `apps/reposentry/` — the crew from its spec, in local mode (spec
+  amended in writing first, per steering): five tasks (inventory,
+  hotspots, debt scan, activity, report), each checked by an independent
+  recount (ls-tree vs ls-files, --raw log vs --name-only, git grep vs
+  file scan, rev-list vs log count). Full run against this repo: all
+  five tasks passed; audit trail in `apps/reposentry/runs/latest/`.
+- `tests/` — 6 smoke tests (spec parsing, planner refusals, board
+  round-trip, checker contract, full RepoSentry run on a sample repo):
+  all pass.
+- QuizCrew: **not built**. README updated to say so plainly. Its spec
+  still stands as the versatility test; day-1 finding 4 (the skeleton
+  needs a local document feed) remains the known prerequisite.
+- Demo video: `demo/crewkit-demo.mp4`, rendered from the real terminal
+  output of the commands above.
+- Submission pack: `submission/devpost-pack.md`.
+
 **Next (per the day-by-day plan)**
 
 - **21 Nov — Specs day:** fix findings 1–4 above; split the skeleton spec

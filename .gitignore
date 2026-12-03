@@ -20,3 +20,7 @@ build/
 # /.kiro must stay committed. The specs, hooks, and steering in /.kiro are the
 # required proof that this project was genuinely built with Kiro.
 # NEVER add /.kiro (or anything under it) to this file.
+
+# CrewKit run output (regenerated every run; sample kept in apps/*/sample-output/)
+apps/*/runs/
+__pycache__/
