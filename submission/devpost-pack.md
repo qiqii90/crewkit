@@ -13,7 +13,7 @@ where nothing ships unverified.
 
 **Category:** Skeleton Crew
 
-**Repo:** <PUBLIC REPO URL>
+**Repo:** https://github.com/qiqii90/crewkit
 
 **Demo video:** <DEMO VIDEO URL> (also in the repo at
 `demo/crewkit-demo.mp4`, 66 seconds, real CLI output — no mock-ups)
