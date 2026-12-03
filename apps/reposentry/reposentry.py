@@ -317,6 +317,22 @@ def check_report(ctx, product):
     return True, "report contains all sections and every headline number traces to a checked artifact"
 
 
+# ------------------------------------------------------------- tamper demo
+
+TAMPER_TASK = "inventory"
+
+
+def tamper_product(product: dict) -> dict:
+    """--simulate-tamper: inflate the file count by one.
+
+    The checker's independent ls-tree recount then disagrees with the
+    builder's number, so the run stops with CHECK: FAIL.
+    """
+    product = json.loads(json.dumps(product))
+    product["file_count"] = product["file_count"] + 1
+    return product
+
+
 TASKS = [
     {
         "id": "inventory",

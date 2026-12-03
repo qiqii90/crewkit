@@ -8,11 +8,13 @@ the app's final product (if it produces one), and ``RUN-LOG.md``.
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
 from .agents import Builder, Checker, Planner
 from .board import Board
+from .output import Console
 from .spec import load_spec
 
 
@@ -37,7 +39,14 @@ def find_spec(app_dir: Path) -> Path:
     raise FileNotFoundError(f"no SPEC.md in {app_dir}")
 
 
-def run_app(app_dir: str | Path, target: str | Path, log=print) -> Board:
+def run_app(
+    app_dir: str | Path,
+    target: str | Path,
+    log=None,
+    simulate_tamper: bool = False,
+) -> Board:
+    if log is None:
+        log = Console().log
     app_dir = Path(app_dir).resolve()
     target = Path(target).resolve()
     run_dir = app_dir / "runs" / "latest"
@@ -47,7 +56,13 @@ def run_app(app_dir: str | Path, target: str | Path, log=print) -> Board:
     module = _load_app_module(app_dir)
     task_defs = module.TASKS
 
-    ctx = {"spec": spec, "target": target, "run_dir": run_dir, "app_dir": app_dir}
+    ctx = {
+        "spec": spec,
+        "target": target,
+        "run_dir": run_dir,
+        "app_dir": app_dir,
+        "simulate_tamper": simulate_tamper,
+    }
 
     planner, builder, checker = Planner(), Builder(), Checker()
     board = planner.plan(app_dir.name, spec, task_defs)
@@ -60,6 +75,27 @@ def run_app(app_dir: str | Path, target: str | Path, log=print) -> Board:
         task = board.get(task_def["id"])
         log(f"BUILD {task.id}: {task.title}")
         product = builder.execute(board, task_def, ctx)
+        if (
+            simulate_tamper
+            and getattr(module, "TAMPER_TASK", None) == task.id
+            and hasattr(module, "tamper_product")
+        ):
+            # Demo mode (--simulate-tamper): deliberately corrupt the
+            # builder's artifact so the checker's independent
+            # verification has something real to catch.
+            product = module.tamper_product(product)
+            Path(task.artifact).write_text(
+                json.dumps(product, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+            log(
+                f"TAMPER demo mode: the builder's '{task.id}' output was "
+                "deliberately altered — watch the checker catch it"
+            )
+            lines.append(
+                f"- [TAMPER] **{task.id}** — demo mode altered the builder's "
+                "output before the check"
+            )
         ok = checker.verify(board, task_def, ctx, product)
         mark = "PASS" if ok else "FAIL"
         log(f"CHECK {task.id}: {mark} — {task.verdict}")
