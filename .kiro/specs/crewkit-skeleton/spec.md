@@ -83,3 +83,14 @@ other app is re-run against it — that loop is the versatility evidence.
 - A new app goes from one-page spec to a running, checked crew in one
   sitting, with zero skeleton code edited by hand.
 - Every shipped output in both proof apps traces to a checker pass.
+
+## Status update (2026-12-03)
+
+Both proof obligations above are met. RepoSentry runs end-to-end in
+local mode (its spec carries the written amendment), and QuizCrew
+runs end-to-end in local Markdown mode (likewise amended in writing
+first). When the skeleton gained a tamper-demo mode and a new console
+in sprint 2, both apps were re-run against the changed skeleton and
+pass — the versatility loop this spec describes, exercised for real.
+11 tests cover the contract, both apps, and the checker's failure
+path.

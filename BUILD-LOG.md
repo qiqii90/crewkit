@@ -72,6 +72,51 @@ order: core first, one proof app end-to-end, QuizCrew honestly deferred.
   output of the commands above.
 - Submission pack: `submission/devpost-pack.md`.
 
+## 2026-12-03 (evening) — Sprint 2: QuizCrew built, checker proven on film
+
+Category targeting: Best Skeleton Crew, Best Demo, Best Kiro Crew App.
+Order of the night: audit, second proof app, failure proof, polish,
+tests, docs, new demo.
+
+**Done**
+
+- Username/link audit: `qiqii90` and
+  `https://github.com/qiqii90/crewkit` confirmed in every file; the
+  last "(link placeholder)" texts removed.
+- `apps/quizcrew/` — the crew from its spec, in local Markdown mode
+  (spec amended in writing first, per steering — the PDF feed is
+  day-1 finding 4's missing skeleton capability; Markdown is the
+  local document feed that exists). Five tasks (structure, terms,
+  facts, quiz, assemble): the builder extracts the document's outline,
+  the terms it defines, and the facts it states, then composes a quiz
+  into `QUIZ.md`; the checker re-derives every extraction with a
+  second implementation and grounds every answer in the source
+  verbatim. Full run against this repo's README: all five tasks
+  passed (12 terms, 7 facts, 15 questions). Sample output committed.
+  The sprint-1 line above ("QuizCrew: not built") is superseded by
+  this entry.
+- `--simulate-tamper` demo mode in the core runner: one builder
+  output is deliberately altered (a fabricated definition for
+  QuizCrew, an inflated file count for RepoSentry) and the checker
+  catches it — `CHECK: FAIL`, exit 1. Covered by tests for both apps.
+- CLI console (`crewkit/output.py`): output wraps at 88 columns;
+  PLAN/BUILD/CHECK labels and PASS/FAIL are ANSI-coloured on a TTY,
+  plain when piped (`NO_COLOR` respected, `CREWKIT_FORCE_COLOR` for
+  the demo capture).
+- `tests/` — 11 tests, all pass: the original 6 plus QuizCrew's full
+  run, determinism (two runs, byte-identical QUIZ.md), and the three
+  tamper scenarios.
+- Skeleton changed => both apps re-run against it, per the skeleton
+  spec's versatility loop: both pass.
+- `/.kiro/README.md` added: an index of the Kiro artifacts and the
+  Kiro Crew architecture; skeleton spec carries a status addendum
+  (both proof obligations met).
+- README gained the architecture diagram (Mermaid + ASCII);
+  submission pack rewritten: both apps run, tamper proof featured,
+  Kiro Crew App context with the repo link.
+- Demo video re-rendered from a fresh real capture: tests, RepoSentry
+  run, QuizCrew run, and the tamper moment.
+
 **Next (per the day-by-day plan)**
 
 - **21 Nov — Specs day:** fix findings 1–4 above; split the skeleton spec
