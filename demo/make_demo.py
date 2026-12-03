@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Render demo/crewkit-demo.mp4 from a REAL captured terminal session.
 
 Run demo/capture.sh first (it executes the actual commands and saves
@@ -6,9 +5,12 @@ the transcript), then:  python3 demo/make_demo.py
 
 Frames are drawn with PIL (DejaVu Sans Mono) and encoded with ffmpeg.
 Nothing in the video is mocked: every line on screen is the literal
-output the commands produced during capture.
+output the commands produced during capture, including the ANSI
+colour codes the CLI emitted — the renderer honours those codes
+(green PASS, red FAIL, cyan/yellow role labels) instead of guessing.
 """
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -26,6 +28,7 @@ FG = (230, 237, 243)
 DIM = (139, 148, 158)
 GREEN = (63, 185, 80)
 CYAN = (88, 166, 255)
+YELLOW = (227, 179, 65)
 RED = (248, 81, 73)
 FONT = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 17)
 FONT_BIG = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 30)
@@ -33,17 +36,37 @@ LINE_H = 22
 MARGIN = 28
 LINES_PER_SCREEN = (H - 2 * MARGIN) // LINE_H
 
+_ANSI_RE = re.compile(r"\033\[([0-9;]*)m")
+
+
+def split_ansi(line: str):
+    """Return (plain_text, colour) honouring the CLI's ANSI codes."""
+    codes = _ANSI_RE.findall(line)
+    plain = _ANSI_RE.sub("", line)
+    if "31" in codes:
+        return plain, RED
+    if "32" in codes:
+        return plain, GREEN
+    if "36" in codes:
+        return plain, CYAN
+    if "33" in codes:
+        return plain, YELLOW
+    return plain, None
+
 
 def color_for(line: str):
-    if line.startswith("$"):
-        return CYAN
-    if "PASS" in line or "OK" in line and "Ran" not in line:
-        return GREEN
-    if "FAIL" in line:
-        return RED
-    if line.startswith("#") or line.startswith("RESULT"):
-        return FG
-    return DIM if line.startswith("  ") else FG
+    plain, colour = split_ansi(line)
+    if colour is not None:
+        return plain, colour
+    if plain.startswith("$"):
+        return plain, CYAN
+    if "PASS" in plain or plain.strip() == "OK":
+        return plain, GREEN
+    if "FAIL" in plain:
+        return plain, RED
+    if plain.startswith("#") or plain.startswith("RESULT"):
+        return plain, FG
+    return plain, DIM if plain.startswith("  ") else FG
 
 
 def draw_screen(lines, path):
@@ -51,7 +74,8 @@ def draw_screen(lines, path):
     draw = ImageDraw.Draw(img)
     y = MARGIN
     for line in lines:
-        draw.text((MARGIN, y), line[:118], font=FONT, fill=color_for(line))
+        plain, colour = color_for(line)
+        draw.text((MARGIN, y), plain[:118], font=FONT, fill=colour)
         y += LINE_H
     img.save(path)
 
@@ -89,24 +113,29 @@ def main():
     for old in FRAMES.glob("*.png"):
         old.unlink()
 
-    # (image, seconds) playlist
+    # Duration budget: title 4s + end card 6s + screens share the rest,
+    # targeting ~110s total and always under the 3-minute limit.
+    per_screen = max(5, min(16, (110 - 10) // max(1, len(screens))))
+
     playlist = []
     draw_card("CrewKit — spec in, checked crew out",
-              ["A one-page spec becomes a planner / builder / checker crew.",
+              ["One skeleton, two crews: RepoSentry (git triage) and",
+               "QuizCrew (study quizzes) — both checked, end to end.",
                "Demo: the real CLI, real output, no mock-ups."],
               FRAMES / "f000.png")
-    playlist.append((FRAMES / "f000.png", 5))
+    playlist.append((FRAMES / "f000.png", 4))
     for i, screen in enumerate(screens, start=1):
         path = FRAMES / f"f{i:03d}.png"
         draw_screen(screen, path)
-        playlist.append((path, 14))
-    draw_card("Every number in the report was checked twice.",
+        playlist.append((path, per_screen))
+    draw_card("Every output was checked twice.",
               ["The checker re-derives each result independently —",
-               "and is the only role that can mark a task done.",
+               "and when the builder's output was tampered with,",
+               "it failed the run. On purpose. On camera.",
                "",
                "github.com/qiqii90/crewkit"],
               FRAMES / "f999.png")
-    playlist.append((FRAMES / "f999.png", 7))
+    playlist.append((FRAMES / "f999.png", 6))
 
     concat = FRAMES / "concat.txt"
     concat.write_text(

@@ -1,81 +1,121 @@
 $ python3 -m unittest discover -s tests
-......
+........F..
+======================================================================
+FAIL: test_cli_tamper_exits_nonzero_with_check_fail (test_quizcrew.TamperTest.test_cli_tamper_exits_nonzero_with_check_fail)
 ----------------------------------------------------------------------
-Ran 6 tests in 1.035s
+Traceback (most recent call last):
+  File "/home/hatch/workspace/kiroween/crewkit/tests/test_quizcrew.py", line 136, in test_cli_tamper_exits_nonzero_with_check_fail
+    self.assertIn("CHECK: FAIL", result.stdout)
+AssertionError: 'CHECK: FAIL' not found in "\x1b[36m\x1b[1mPLAN\x1b[0m  Spec draft — QuizCrew (proof app B)\n  - structure: Extract the document outline | check: Heading list and section word\n    counts match an independent regex recount.\n  - terms: Extract key terms and their definitions | check: Every term and definition\n    appears verbatim in the source, confirmed by an independent re-extraction.\n  - facts: Extract factual statements with concrete values | check: Every fact is a\n    verbatim source quote and the count matches an independent recount.\n  - quiz: Compose the quiz from terms and facts | check: Question counts match the\n    spec rules, no duplicates, every answer grounded in the source.\n  - assemble: Assemble QUIZ.md (summary card, questions, answer key) | check: QUIZ.md\n    contains all three sections, every question, and the full answer key.\n\x1b[33m\x1b[1mBUILD\x1b[0m structure: Extract the document outline\n\x1b[36m\x1b[1mCHECK\x1b[0m structure: \x1b[32m\x1b[1mPASS\x1b[0m — all 3 headings and section word counts confirmed by an\n  independent regex pass\n\x1b[33m\x1b[1mBUILD\x1b[0m terms: Extract key terms and their definitions\n\x1b[31m\x1b[1mTAMPER\x1b[0m demo mode: the builder's 'terms' output was deliberately altered — watch the\n  checker catch it\n\x1b[36m\x1b[1mCHECK\x1b[0m terms: \x1b[31m\x1b[1mFAIL\x1b[0m — definition of 'Mitochondria' is not grounded in the source: 'A\n  fabricated definition that appears nowhere in the source document.' does not appear\n  after the term on line 5\n\x1b[36m\x1b[1mCHECK\x1b[0m: \x1b[31m\x1b[1mFAIL\x1b[0m — task 'terms' did not pass; see runs/latest/RUN-LOG.md\n"
 
-OK
+----------------------------------------------------------------------
+Ran 11 tests in 0.750s
 
-$ python3 -m crewkit plan apps/reposentry
-Plan for Spec draft — RepoSentry (proof app A)
-  - inventory: Inventory the repository
-      acceptance: File count and extension histogram match an independent ls-tree recount.
-  - hotspots: Find change hotspots
-      acceptance: Top hotspot and touched-file total match an independent --raw log recount.
-  - debt: Scan debt markers (TODO/FIXME/HACK/XXX)
-      acceptance: Per-file marker counts match an independent git grep recount.
-  - activity: Summarise commit activity
-      acceptance: Commit total matches rev-list --count and author count matches shortlog.
-  - report: Assemble the triage report
-      acceptance: Report contains all five sections and every headline number traces to a checked artifact.
+FAILED (failures=1)
 
 $ python3 -m crewkit run apps/reposentry --target .
-PLAN  Spec draft — RepoSentry (proof app A)
-  - inventory: Inventory the repository | check: File count and extension histogram match an independent ls-tree recount.
-  - hotspots: Find change hotspots | check: Top hotspot and touched-file total match an independent --raw log recount.
-  - debt: Scan debt markers (TODO/FIXME/HACK/XXX) | check: Per-file marker counts match an independent git grep recount.
-  - activity: Summarise commit activity | check: Commit total matches rev-list --count and author count matches shortlog.
-  - report: Assemble the triage report | check: Report contains all five sections and every headline number traces to a checked artifact.
-BUILD inventory: Inventory the repository
-CHECK inventory: PASS — file count 19 and extension histogram confirmed by independent ls-tree recount
-BUILD hotspots: Find change hotspots
-CHECK hotspots: PASS — hotspot ranking confirmed by independent --raw log recount
-BUILD debt: Scan debt markers (TODO/FIXME/HACK/XXX)
-CHECK debt: PASS — all 6 debt markers confirmed by git grep recount
-BUILD activity: Summarise commit activity
-CHECK activity: PASS — commit total 5 and 1 author(s) confirmed
-BUILD report: Assemble the triage report
-CHECK report: PASS — report contains all sections and every headline number traces to a checked artifact
+[36m[1mPLAN[0m  Spec draft — RepoSentry (proof app A)
+  - inventory: Inventory the repository | check: File count and extension histogram
+    match an independent ls-tree recount.
+  - hotspots: Find change hotspots | check: Top hotspot and touched-file total match
+    an independent --raw log recount.
+  - debt: Scan debt markers (TODO/FIXME/HACK/XXX) | check: Per-file marker counts
+    match an independent git grep recount.
+  - activity: Summarise commit activity | check: Commit total matches rev-list --count
+    and author count matches shortlog.
+  - report: Assemble the triage report | check: Report contains all five sections and
+    every headline number traces to a checked artifact.
+[33m[1mBUILD[0m inventory: Inventory the repository
+[36m[1mCHECK[0m inventory: [32m[1mPASS[0m — file count 32 and extension histogram confirmed by independent
+  ls-tree recount
+[33m[1mBUILD[0m hotspots: Find change hotspots
+[36m[1mCHECK[0m hotspots: [32m[1mPASS[0m — hotspot ranking confirmed by independent --raw log recount
+[33m[1mBUILD[0m debt: Scan debt markers (TODO/FIXME/HACK/XXX)
+[36m[1mCHECK[0m debt: [32m[1mPASS[0m — all 8 debt markers confirmed by git grep recount
+[33m[1mBUILD[0m activity: Summarise commit activity
+[36m[1mCHECK[0m activity: [32m[1mPASS[0m — commit total 13 and 1 author(s) confirmed
+[33m[1mBUILD[0m report: Assemble the triage report
+[36m[1mCHECK[0m report: [32m[1mPASS[0m — report contains all sections and every headline number traces to
+  a checked artifact
 RESULT: all tasks passed
 
-$ cat apps/reposentry/runs/latest/REPORT.md
-# RepoSentry report
+$ python3 -m crewkit run apps/quizcrew --target README.md
+[36m[1mPLAN[0m  Spec draft — QuizCrew (proof app B)
+  - structure: Extract the document outline | check: Heading list and section word
+    counts match an independent regex recount.
+  - terms: Extract key terms and their definitions | check: Every term and definition
+    appears verbatim in the source, confirmed by an independent re-extraction.
+  - facts: Extract factual statements with concrete values | check: Every fact is a
+    verbatim source quote and the count matches an independent recount.
+  - quiz: Compose the quiz from terms and facts | check: Question counts match the
+    spec rules, no duplicates, every answer grounded in the source.
+  - assemble: Assemble QUIZ.md (summary card, questions, answer key) | check: QUIZ.md
+    contains all three sections, every question, and the full answer key.
+[33m[1mBUILD[0m structure: Extract the document outline
+[36m[1mCHECK[0m structure: [32m[1mPASS[0m — all 14 headings and section word counts confirmed by an
+  independent regex pass
+[33m[1mBUILD[0m terms: Extract key terms and their definitions
+[36m[1mCHECK[0m terms: [32m[1mPASS[0m — all 13 terms and definitions confirmed grounded in the source by
+  an independent re-extraction
+[33m[1mBUILD[0m facts: Extract factual statements with concrete values
+[36m[1mCHECK[0m facts: [32m[1mPASS[0m — all 11 facts confirmed as verbatim source quotes by an independent
+  recount
+[33m[1mBUILD[0m quiz: Compose the quiz from terms and facts
+[36m[1mCHECK[0m quiz: [32m[1mPASS[0m — all 16 questions re-derived from the checked terms/facts; every
+  answer grounded, no duplicates
+[33m[1mBUILD[0m assemble: Assemble QUIZ.md (summary card, questions, answer key)
+[36m[1mCHECK[0m assemble: [32m[1mPASS[0m — QUIZ.md contains the summary card, all 16 questions and the
+  full answer key
+RESULT: all tasks passed
 
-Target: `/home/hatch/workspace/kiroween/crewkit`
-HEAD: f600180 Docs: honest status, run instructions, Kiro usage write-up, sprint log
+$ head -25 apps/quizcrew/runs/latest/QUIZ.md
+# Quiz — README.md
 
-## Inventory
+Source: `README.md` · Generated by QuizCrew (CrewKit). Every answer was verified against the source document by the crew's checker before this quiz shipped.
 
-- Tracked files: 19 (56739 bytes)
-- Branches: main
-- Files by extension: (none) ×2, .md ×9, .py ×8
+## Summary card
 
-## Change hotspots
+Units in this document:
 
-- `.gitignore` — 2 change(s)
-- `BUILD-LOG.md` — 2 change(s)
-- `README.md` — 2 change(s)
-- `apps/quizcrew/README.md` — 2 change(s)
-- `apps/reposentry/README.md` — 2 change(s)
-- `apps/reposentry/SPEC.md` — 2 change(s)
-- `tests/test_crewkit.py` — 1 change(s)
-- `apps/reposentry/reposentry.py` — 1 change(s)
-- `crewkit/__init__.py` — 1 change(s)
-- `crewkit/__main__.py` — 1 change(s)
+- CrewKit (165 words)
+- Status (56 words)
+- Architecture (156 words)
+- Layout (143 words)
+- How it runs (12 words)
+- see the planner's task list for an app spec (builds nothing) (5 words)
+- run the crew: plan -> build -> check, one task at a time (7 words)
+- the second proof app, same skeleton, different spec (7 words)
+- prove the checker really checks: deliberately alter one builder (0 words)
+- output and watch the run fail (CHECK: FAIL, exit code 1) (8 words)
+- run the tests (73 words)
+- How the spec becomes a crew (134 words)
+- How Kiro was used (364 words)
+- Licence (4 words)
 
-## Debt markers
+Key terms, as the document defines them:
 
-- Total TODO/FIXME/HACK/XXX markers: 6
-- `apps/reposentry/reposentry.py` — 3
-- `tests/test_crewkit.py` — 3
 
-## Activity
+$ python3 -m crewkit run apps/quizcrew --target README.md --simulate-tamper
+[36m[1mPLAN[0m  Spec draft — QuizCrew (proof app B)
+  - structure: Extract the document outline | check: Heading list and section word
+    counts match an independent regex recount.
+  - terms: Extract key terms and their definitions | check: Every term and definition
+    appears verbatim in the source, confirmed by an independent re-extraction.
+  - facts: Extract factual statements with concrete values | check: Every fact is a
+    verbatim source quote and the count matches an independent recount.
+  - quiz: Compose the quiz from terms and facts | check: Question counts match the
+    spec rules, no duplicates, every answer grounded in the source.
+  - assemble: Assemble QUIZ.md (summary card, questions, answer key) | check: QUIZ.md
+    contains all three sections, every question, and the full answer key.
+[33m[1mBUILD[0m structure: Extract the document outline
+[36m[1mCHECK[0m structure: [32m[1mPASS[0m — all 14 headings and section word counts confirmed by an
+  independent regex pass
+[33m[1mBUILD[0m terms: Extract key terms and their definitions
+[31m[1mTAMPER[0m demo mode: the builder's 'terms' output was deliberately altered — watch the
+  checker catch it
+[36m[1mCHECK[0m terms: [31m[1mFAIL[0m — definition of 'planner' is not grounded in the source: 'A
+  fabricated definition that appears nowhere in the source document.' does not appear
+  after the term on line 5
+[36m[1mCHECK[0m: [31m[1mFAIL[0m — task 'terms' did not pass; see runs/latest/RUN-LOG.md
+(exit code: 1)
 
-- Commits: 5 (2026-11-19 → 2026-12-03)
-- Commits in the 30 days before HEAD: 5
-- Authors: qiqii90 (5)
-
-## Triage notes
-
-Files that are both change hotspots and debt carriers — review first:
-- `apps/reposentry/reposentry.py`
-- `tests/test_crewkit.py`
