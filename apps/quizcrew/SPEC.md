@@ -55,3 +55,40 @@ PDF and an exam date.
 
 - No multi-PDF courses, no accounts/sharing, no handwriting/OCR of scanned
   notes (clean text PDFs only).
+
+## Sprint amendment (2026-12-03, written before the build per steering)
+
+The Kiroween sprint build runs this crew in **local Markdown mode**: the
+input is one Markdown study document instead of a PDF (PDF text
+extraction is the skeleton capability the day-1 Kiro review flagged as
+missing — finding 4 — and Markdown is the local document feed that
+exists today), and the output is a single study set written to
+`QUIZ.md` instead of a multi-day dashboard schedule. The crew contract
+is unchanged — planner / builder / checker, one acceptance check per
+task, nothing ships without a checker pass — and the spec's core rule
+is enforced mechanically: **every question and answer must be grounded
+in the source document, verified by the checker re-deriving the
+extraction independently.** The exam-date scheduling and the progress
+view stay spec'd for the next round; the study set below is one day's
+set, complete in itself.
+
+The five tasks and their measurable outputs:
+
+1. **structure** — the document's heading outline: every heading, its
+   level, and the word count of its section.
+2. **terms** — key terms with one-line definitions, extracted only
+   where the document itself defines them (a bold term plus the text
+   that defines it on the same line). Every term and definition must
+   appear verbatim in the source.
+3. **facts** — factual statements carrying a concrete value (a number,
+   a version, a date, a count), quoted verbatim from the source with
+   their line numbers.
+4. **quiz** — one multiple-choice question per extracted term (max 8;
+   the correct option is the term's own definition, distractors are
+   other terms' definitions) and one fill-in-the-blank question per
+   extracted fact (max 8; the blanked value is the answer). No
+   duplicate questions; every correct answer grounded in the source.
+5. **assemble** — `QUIZ.md` with three sections: a summary card (the
+   document's units and its key terms, each defined in one line), the
+   questions, and an answer key at the end (answers revealed after the
+   attempt, per the spec's Outputs).
