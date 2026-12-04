@@ -143,3 +143,11 @@ tests, docs, new demo.
   card to ~18s and swallowed a screen. (4) Capture now shows the
   first three multiple-choice questions and the answer key, not just
   the summary card. Video re-rendered: 84s, verified frame-by-frame.
+
+## 2026-12-04 — Voiced cut (101.7s) replaces the silent cut
+
+- Narration generated with the ElevenLabs API (voice: Daniel, model
+  eleven_multilingual_v2), 7 segments mapped to the 7 visual beats;
+  each screen lasts its narration + 0.5s. Loudness -16 LUFS, AAC 192k.
+- `demo/crewkit-demo.mp4` is now the voiced cut (the silent 84s render
+  is superseded). Public video: https://youtu.be/96Wtr3lU5JE
