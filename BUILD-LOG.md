@@ -128,3 +128,18 @@ tests, docs, new demo.
   MCP wiring (GitHub MCP, Context7/docs); first full spec→crew run.
 - 24 Nov — RepoSentry built from the skeleton by spec only.
 - 25 Nov — QuizCrew built from the skeleton by spec only.
+- 4 Dec — Hotfix (Kiki's frame-by-frame audit of the demo video):
+  (1) CLI tamper test no longer depends on the caller's colour env —
+  it sanitises CREWKIT_FORCE_COLOR for the child and strips ANSI
+  before asserting, so the suite is 11/11 OK piped, on a TTY, and
+  under the demo capture. (2) QuizCrew structure builder AND checker
+  now exclude fenced code blocks — `#` comments inside ``` fences in
+  README.md were being counted as headings (14 counted, 8 real); the
+  checker strips fences by regex, the builder walks lines, and the
+  two still agree. (3) Demo renderer wraps long lines instead of
+  truncating them (the QUIZ.md Source line was cut mid-word), drops
+  blank-only screens, and encodes each screen as an exact-length
+  segment — the concat demuxer had silently stretched the closing
+  card to ~18s and swallowed a screen. (4) Capture now shows the
+  first three multiple-choice questions and the answer key, not just
+  the summary card. Video re-rendered: 84s, verified frame-by-frame.

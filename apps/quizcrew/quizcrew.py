@@ -54,16 +54,18 @@ def _eligible_lines(text: str):
 
 def build_structure(ctx):
     text = _read_source(ctx)
-    lines = text.splitlines()
-    headings = []  # (lineno, level, title)
-    for lineno, line in enumerate(lines, start=1):
+    # Only lines outside fenced code blocks can be headings or body
+    # text: a `#` comment inside a ``` fence is code, not a heading.
+    eligible = list(_eligible_lines(text))
+    headings = []  # (index into eligible, lineno, level, title)
+    for idx, (lineno, line) in enumerate(eligible):
         m = _HEADING_RE.match(line)
         if m:
-            headings.append((lineno, len(m.group(1)), m.group(2)))
+            headings.append((idx, lineno, len(m.group(1)), m.group(2)))
     sections = []
-    for i, (lineno, level, title) in enumerate(headings):
-        end = headings[i + 1][0] if i + 1 < len(headings) else len(lines) + 1
-        body = "\n".join(lines[lineno:end - 1])
+    for i, (idx, lineno, level, title) in enumerate(headings):
+        end_idx = headings[i + 1][0] if i + 1 < len(headings) else len(eligible)
+        body = "\n".join(line for _, line in eligible[idx + 1:end_idx])
         sections.append(
             {
                 "title": title,
@@ -75,10 +77,22 @@ def build_structure(ctx):
     return {"sections": sections, "heading_count": len(sections)}
 
 
+# Fenced code blocks, removed wholesale by the structure checker: the
+# opening fence line through its closing fence line (or end of text
+# when a fence is never closed).
+_FENCE_BLOCK_RE = re.compile(
+    r"^[ \t]*```[^\n]*\n(?:.*\n)*?(?:^[ \t]*```[^\n]*(?:\n|\Z)|\Z)",
+    flags=re.MULTILINE,
+)
+
+
 def check_structure(ctx, product):
-    # Independent re-derivation: one regex pass over the whole text,
-    # word counts from the character spans between heading matches.
-    text = _read_source(ctx)
+    # Independent re-derivation: fenced code blocks are stripped from
+    # the raw text with one regex (the builder instead walks the lines
+    # toggling a fence flag), then headings are recounted with a regex
+    # pass and word counts come from the character spans between
+    # heading matches in the stripped text.
+    text = _FENCE_BLOCK_RE.sub("", _read_source(ctx))
     matches = list(re.finditer(r"^(#{1,6})\s+(.*?)\s*$", text, flags=re.MULTILINE))
     if len(matches) != product["heading_count"]:
         return False, (
@@ -99,7 +113,7 @@ def check_structure(ctx, product):
             )
     return True, (
         f"all {product['heading_count']} headings and section word counts "
-        "confirmed by an independent regex pass"
+        "confirmed by an independent regex pass (fences excluded)"
     )
 
 

@@ -5,6 +5,7 @@ Run:  python -m unittest discover -s tests -v   (from the repo root)
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -124,7 +125,12 @@ class TamperTest(unittest.TestCase):
             tmp = Path(tmp)
             app_dir = copy_app(tmp, "quizcrew")
             doc = make_doc(tmp)
+            # A clean colour environment for the child: a leaked
+            # CREWKIT_FORCE_COLOR (the demo capture exports it) must not
+            # make this test depend on the caller's terminal setup.
             env = dict(os.environ, PYTHONPATH=str(REPO_ROOT))
+            env.pop("CREWKIT_FORCE_COLOR", None)
+            env.pop("NO_COLOR", None)
             result = subprocess.run(
                 [
                     sys.executable, "-m", "crewkit", "run", str(app_dir),
@@ -133,7 +139,11 @@ class TamperTest(unittest.TestCase):
                 capture_output=True, text=True, env=env, cwd=str(REPO_ROOT),
             )
             self.assertEqual(result.returncode, 1)
-            self.assertIn("CHECK: FAIL", result.stdout)
+            # Strip ANSI before asserting, so the assertion holds even
+            # if colour codes ever do reach the captured output (on a
+            # TTY, "FAIL" is painted, splitting the literal phrase).
+            plain = re.sub(r"\033\[[0-9;]*m", "", result.stdout)
+            self.assertIn("CHECK: FAIL", plain)
             # Piped output stays plain: no ANSI escapes.
             self.assertNotIn("\033[", result.stdout)
 

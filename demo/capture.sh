@@ -20,8 +20,16 @@ run() {
 run python3 -m unittest discover -s tests
 run python3 -m crewkit run apps/reposentry --target .
 run python3 -m crewkit run apps/quizcrew --target README.md
-echo "\$ head -25 apps/quizcrew/runs/latest/QUIZ.md" >> "$OUT"
-head -25 apps/quizcrew/runs/latest/QUIZ.md >> "$OUT"
+echo "\$ head -14 apps/quizcrew/runs/latest/QUIZ.md" >> "$OUT"
+head -14 apps/quizcrew/runs/latest/QUIZ.md >> "$OUT"
+echo "" >> "$OUT"
+# Show real questions and the answer key, not just the summary card:
+# the first three multiple-choice questions, then the first answers.
+echo "\$ sed -n '/### Multiple choice/,/### Fill in/p' apps/quizcrew/runs/latest/QUIZ.md | head -16" >> "$OUT"
+sed -n '/### Multiple choice/,/### Fill in/p' apps/quizcrew/runs/latest/QUIZ.md | head -16 >> "$OUT"
+echo "" >> "$OUT"
+echo "\$ sed -n '/## Answer key/,\$p' apps/quizcrew/runs/latest/QUIZ.md | head -5" >> "$OUT"
+sed -n '/## Answer key/,$p' apps/quizcrew/runs/latest/QUIZ.md | head -5 >> "$OUT"
 echo "" >> "$OUT"
 
 # The tamper moment: this command is EXPECTED to fail — the checker
